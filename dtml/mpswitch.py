@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 from typing import Callable, Literal
 
+from .backup import backup_origin, move_to_backup
 from .install import ADMIN_TEXT
 from .paths import Places
 
@@ -65,6 +66,55 @@ def set_loader(on: bool, p: Places, game_running: Callable[[], bool]) -> None:
         if isinstance(e, PermissionError):
             raise SwitchError(ADMIN_TEXT.format(path=p.game)) from None
         raise SwitchError(f"The loader files couldn't be moved: {e}") from None
+
+
+def install_loader_files(bundle: Path, p: Places, game_running: Callable[[], bool]) -> list[Path]:
+    """Copy the loader's own files from a downloaded bundle next to dirttown.exe.
+
+    Each file the bundle ships replaces the one already there (switched on or off), which is moved
+    to Backups first. If a copy fails,
+    the new files are removed and the old loader is moved back."""
+    if p.game is None:
+        raise SwitchError("Dirt Town's install folder wasn't found.")
+    if game_running():
+        raise SwitchError("Close Dirt Town first.")
+    bundle = Path(bundle)
+    new = [n for n in LOADER_FILES if (bundle / n).is_file()]
+    if "version.dll" not in new:
+        raise SwitchError(f"{bundle.name} has no version.dll.")
+    # Replace only what the download ships (keemm4's README: replace version.dll); other files stay.
+    old = [d / n for d in (p.game, _off_dir(p)) for n in new if (d / n).is_file()]
+    backed: list[Path] = []
+    copied: list[Path] = []
+    try:
+        for f in old:
+            backed.append(move_to_backup(f, p.app, "loader"))
+        for n in new:
+            shutil.copy2(str(bundle / n), str(p.game / n))
+            copied.append(p.game / n)
+    except OSError as e:
+        for f in copied:
+            try:
+                f.unlink()
+            except OSError:
+                pass
+        for b in reversed(backed):
+            try:
+                origin = backup_origin(b)
+                if origin is not None and not origin.exists():
+                    shutil.move(str(b), str(origin))
+                    shutil.rmtree(b.parent, ignore_errors=True)
+            except OSError:
+                pass
+        if isinstance(e, PermissionError):
+            raise SwitchError(ADMIN_TEXT.format(path=p.game)) from None
+        raise SwitchError(f"The loader couldn't be installed: {e}") from None
+    return copied
+
+
+def bundle_version(bundle: Path) -> str | None:
+    """The FileVersion of the version.dll in a downloaded bundle, or None if it can't be read."""
+    return _file_version(Path(bundle) / "version.dll")
 
 
 def loader_version(p: Places) -> str | None:
