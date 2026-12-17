@@ -15,7 +15,7 @@ ICON = {"error": "❌", "warn": "⚠️"}
 class ReviewCard(QFrame):
     def __init__(self, title: str, subtitle: str, issues: list[Issue], banner: bool,
                  on_install: Callable[["ReviewCard"], None] | None, on_dismiss: Callable[["ReviewCard"], None],
-                 notes: list[str] = ()):
+                 notes: list[str] = (), install_label: str = "Install"):
         super().__init__()
         self.setObjectName("card")
         self.issues = issues
@@ -58,7 +58,7 @@ class ReviewCard(QFrame):
         self.anyway_button.setVisible(self.installable and warns)
         self.anyway_button.clicked.connect(self.install)
         row.addWidget(self.anyway_button)
-        self.install_button = QPushButton("Install")
+        self.install_button = QPushButton(install_label)
         self.install_button.setObjectName("primary")
         self.install_button.setEnabled(self.installable and not warns)
         self.install_button.setVisible(on_install is not None)

@@ -21,7 +21,8 @@ from ..install import InstallError, compare_version, install_loader, install_off
 from ..library import Installed, list_backups, list_installed, restore, set_enabled, uninstall
 from ..logread import read_status
 from ..manifest import LoaderManifest, OfficialManifest
-from ..mpswitch import SwitchError, is_game_running, loader_state, loader_version, set_loader
+from ..mpswitch import (SwitchError, bundle_version, install_loader_files, is_game_running, loader_state,
+                       loader_version, set_loader)
 from ..paths import Places, game_build
 from ..scan import Found, UnsafeArchive, find_mods, unpack
 from .review_card import ReviewCard
@@ -29,8 +30,8 @@ from .style import DARK
 
 ICON_PATH = Path(__file__).resolve().parent.parent / "assets" / "dt_mod_loader.ico"
 RELOAD_HINT = "Press RELOAD on the game's MODS page (at the main menu) to load it."
-BUNDLE_TEXT = ("This zip contains the third-party loader itself (version.dll). DT Mod Loader never installs the "
-               "loader; get it from its own page. Any mods inside the zip are shown as their own cards.")
+LOADER_NOTE = ("Goes next to dirttown.exe and runs code inside the game. Any mods inside the zip are shown as "
+               "their own cards.")
 
 
 def _default_ask(title: str, text: str) -> bool:
@@ -317,8 +318,8 @@ class MainWindow(QMainWindow):
         if picked:
             self.handle_drop(picked)
 
-    def _card(self, title, subtitle, issues, banner, on_install, notes=()) -> ReviewCard:
-        return ReviewCard(title, subtitle, issues, banner, on_install, self._dismiss, list(notes))
+    def _card(self, title, subtitle, issues, banner, on_install, notes=(), install_label="Install") -> ReviewCard:
+        return ReviewCard(title, subtitle, issues, banner, on_install, self._dismiss, list(notes), install_label)
 
     def _installed_index(self):
         ids, items, names, versions = {}, {}, set(), {}
@@ -346,7 +347,7 @@ class MainWindow(QMainWindow):
 
     def _card_for(self, f: Found, src: Path) -> ReviewCard:
         if f.kind == "bundle":
-            return self._card(f"{src.name}: loader bundle", "Contains version.dll", [Issue("error", BUNDLE_TEXT)], False, None)
+            return self._loader_bundle_card(f)
         if f.kind == "broken":
             return self._card(f"{f.root.name}", "Can't be read", [Issue("error", f.error or "mod.toml can't be read")], False, None)
         ids, items, names, versions = self._installed_index()
@@ -375,6 +376,39 @@ class MainWindow(QMainWindow):
         target = (self.places.game / "mods" / loader_folder(f)) if self.places.game else "(game folder not found)"
         sub = f"Loader mod · version {m.version or '?'} · needs loader {m.loader or '?'}\n→ {target}"
         return self._card(m.name, sub, issues, state != "absent", self._install_card, notes)
+
+    def _loader_bundle_card(self, f: Found) -> ReviewCard:
+        ver = bundle_version(f.root)
+        title = f"Dirt Town Mod Loader {ver}" if ver else f"Loader: {f.root.name}"
+        if self.places.game is None:
+            return self._card(title, "Third-party loader (version.dll)",
+                              [Issue("error", "Dirt Town's install folder wasn't found.")], False, None)
+        sub = f"Third-party loader (version.dll) · version {ver or '?'}\n→ {self.places.game}"
+        notes = [LOADER_NOTE]
+        if loader_state(self.places) != "absent":
+            cur = loader_version(self.places)
+            notes.append(f"Replaces your current loader{f' (v{cur})' if cur else ''}. It's backed up first, "
+                         "so you can restore it from Backups.")
+        return self._card(title, sub, [], False, self._install_loader_card, notes, "Install loader")
+
+    def _install_loader_card(self, card: ReviewCard) -> None:
+        f = self._found_of(card)
+        if self._loader_busy():
+            return
+        q = f"Install the loader from {f.root.name} into {self.places.game}?"
+        if loader_state(self.places) != "absent":
+            cur = loader_version(self.places)
+            q += f"\n\nYour current loader{f' (v{cur})' if cur else ''} is backed up first."
+        if not self.ask("Install loader", q):
+            return
+        try:
+            install_loader_files(f.root, self.places, self.game_running)
+        except SwitchError as e:
+            self.tell("Install failed", str(e))
+            return
+        self._remove_card(card)
+        self.statusBar().showMessage("Loader installed. Restart Dirt Town to load it.", 15000)
+        self.refresh()
 
     def _install_card(self, card: ReviewCard) -> None:
         f = self._found_of(card)
@@ -415,7 +449,8 @@ class MainWindow(QMainWindow):
         card.deleteLater()
 
     def install_all(self) -> None:
-        for c in [c for c in self.cards if c.clean]:
+        for c in [c for c in self.cards if c.clean and getattr(c, "found", None) is not None
+                  and c.found.kind != "bundle"]:
             c.install()
 
     # ---------- inbox, log, switch, backups ----------
