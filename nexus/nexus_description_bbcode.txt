@@ -20,7 +20,7 @@ Drop your mod zips in. DT Mod Loader checks them and puts every file where the g
 [size=5][color=#f2b705][b]Two kinds of mods[/b][/color][/size]
 [list]
 [*][b]Official mods[/b] (machines, trailers, attachments, mod format 2) go into the game's own mods folder: [font=Courier New]%APPDATA%\Dirt Town\<your id>\mods\[/font]. The host sends these to players who join, so they work in multiplayer.
-[*][b]Loader mods[/b] (maps and DLL tools made for keemm4's Dirt Town Mod Loader) go into the mods folder beside dirttown.exe. These are only installed if you already have that loader. DT Mod Loader never installs the loader itself.
+[*][b]Loader mods[/b] (maps and DLL tools made for keemm4's Dirt Town Mod Loader) go into the mods folder beside dirttown.exe. These are only installed if you have that loader. To install or update the loader, download it from keemm4's page and drop that zip in, then press [b]Install loader[/b]. Your old version.dll is backed up first.
 [/list]
 
 [size=5][color=#f2b705][b]Multiplayer-safe switch[/b][/color][/size]
