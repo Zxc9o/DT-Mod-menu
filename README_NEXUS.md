@@ -21,7 +21,7 @@ Loader mods change the game's code. While the loader is on, you can't join playe
 If you have the third-party loader, a button at the top turns it **OFF** in one click: `version.dll` and `compat_ship.toml` are moved aside, not deleted. Then you can join anyone. Click again to turn it back **ON**. Close Dirt Town before switching.
 
 ## Install
-1. Unzip `DT_Mod_Loader_v0.1.0.zip` anywhere, for example in Documents.
+1. Unzip `DT_Mod_Loader_v0.1.1.zip` anywhere, for example in Documents.
 2. Run **DT Mod Loader.exe**. On first start it finds your Dirt Town folder. If you have more than one Steam profile, it asks which one to use.
 3. Drop mods in. Then press **RELOAD** on the game's MODS page, at the main menu.
 
@@ -35,7 +35,7 @@ Windows only. If Windows SmartScreen warns about an unknown app, choose *More in
 | Inbox, backups, turned-off mods, settings | `%APPDATA%\DT Mod Loader\` |
 
 ## Not included
-- It doesn't install the third-party loader itself.
+- It doesn't download the third-party loader. Get it from keemm4's page, then drop that zip in and press **Install loader**. Your old `version.dll` is backed up first.
 - It doesn't manage Steam Workshop mods; Steam does that.
 - It doesn't install `.7z` or `.rar` files yet. Unpack them first, then drop the folder in.
 

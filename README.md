@@ -7,9 +7,9 @@ Drop mod zips or folders into the window. DT Mod Loader checks each mod and copi
 - **Official mods** (`mod.toml` with `format = 2`): vehicles and items, copied to `%APPDATA%\Dirt Town\<steam id>\mods\<mod id>\`
 - **Loader mods** (mods and maps made for the third-party *Dirt Town Mod Loader* by keemm4): copied to `<game folder>\mods\<name>\`
 
-It also reads `dirttown.log` to show which mods the game loaded or refused. It can turn mods off, uninstall them and restore backups, and it has a one-click switch that turns the third-party loader off before you join multiplayer.
+It also reads `dirttown.log` to show which mods the game loaded or refused. It can turn mods off, uninstall them and restore backups, and it has a one-click switch that turns the third-party loader off before you join multiplayer. If you drop in keemm4's loader zip, it can install that loader's `version.dll` next to `dirttown.exe`, after backing up the one already there.
 
-DT Mod Loader is an installer only. It does not inject code into the game, patch the game, or replace keemm4's loader. It only moves mod files between folders.
+DT Mod Loader is an installer only. It does not inject code into the game or patch the game. It only moves mod files, and the loader's own `version.dll` when you ask it to, between folders.
 
 Nexus Mods page: https://www.nexusmods.com/dirttown/mods/486
 
@@ -30,7 +30,7 @@ python -m pytest -q
 pyinstaller --noconfirm --clean dtml.spec
 ```
 
-The app is created in `dist\DT Mod Loader\DT Mod Loader.exe`, and that folder is zipped to `DT_Mod_Loader_v0.1.0.zip`. That zip is the file uploaded to Nexus.
+The app is created in `dist\DT Mod Loader\DT Mod Loader.exe`, and that folder is zipped to `DT_Mod_Loader_v0.1.1.zip`. That zip is the file uploaded to Nexus.
 
 To run from source without building: `python run_dt_mod_loader.py`.
 

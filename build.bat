@@ -8,10 +8,10 @@ python -m pip install --upgrade pip
 python -m pip install -r requirements-dev.txt || goto :fail
 python -m pytest -q || goto :fail
 pyinstaller --noconfirm --clean dtml.spec || goto :fail
-if exist DT_Mod_Loader_v0.1.0.zip del DT_Mod_Loader_v0.1.0.zip
-powershell -NoProfile -Command "Compress-Archive -Path \"dist\DT Mod Loader\" -DestinationPath DT_Mod_Loader_v0.1.0.zip"
+if exist DT_Mod_Loader_v0.1.1.zip del DT_Mod_Loader_v0.1.1.zip
+powershell -NoProfile -Command "Compress-Archive -Path \"dist\DT Mod Loader\" -DestinationPath DT_Mod_Loader_v0.1.1.zip"
 echo.
-echo Done: DT_Mod_Loader_v0.1.0.zip
+echo Done: DT_Mod_Loader_v0.1.1.zip
 pause
 exit /b 0
 :fail
