@@ -1,0 +1,11 @@
+.superpowers/
+__pycache__/
+*.pyc
+.pytest_cache/
+build/
+dist/
+build/
+dist/
+.venv/
+*.zip
+screenshot.png
