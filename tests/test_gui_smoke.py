@@ -146,3 +146,57 @@ def test_cancelled_chooser_adds_nothing(qapp, places):
                    choose_files=lambda: [])
     QTest.mouseClick(w.drop_label, Qt.MouseButton.LeftButton)
     assert w.cards == []
+
+
+def _bundle(tmp_path):
+    b = tmp_path / "t" / "Dirt Town Mod Loader 4.0.1"
+    b.mkdir(parents=True)
+    (b / "version.dll").write_text("new dll")
+    (b / "compat_ship.toml").write_text("new toml")
+    return tmp_path / "t"
+
+
+def test_loader_bundle_card_can_install(qapp, tmp_path, places):
+    w = window(places)
+    w.handle_drop([_bundle(tmp_path)])
+    c = w.cards[0]
+    assert c.install_button.isEnabled() and c.install_button.text() == "Install loader"
+    assert "never installs" not in c.issue_text()
+    c.install()
+    assert (places.game / "version.dll").read_text() == "new dll"
+    assert w.cards == []
+
+
+def test_loader_bundle_install_asks_first(qapp, tmp_path, places):
+    asked = []
+    w = MainWindow(places, game_running=lambda: False, ask=lambda t, m: asked.append(m) or False, tell=lambda *a: None)
+    w.handle_drop([_bundle(tmp_path)])
+    w.cards[0].install()
+    assert asked and str(places.game) in asked[0]
+    assert not (places.game / "version.dll").exists()
+    assert len(w.cards) == 1
+
+
+def test_loader_bundle_mentions_backup_of_current_loader(qapp, tmp_path, places):
+    (places.game / "version.dll").write_text("old dll")
+    asked = []
+    w = MainWindow(places, game_running=lambda: False, ask=lambda t, m: asked.append(m) or True, tell=lambda *a: None)
+    w.handle_drop([_bundle(tmp_path)])
+    w.cards[0].install()
+    assert "backed up" in asked[0]
+
+
+def test_install_all_skips_the_loader(qapp, tmp_path, places):
+    w = window(places)
+    w.handle_drop([_bundle(tmp_path)])
+    w.install_all()
+    assert not (places.game / "version.dll").exists()
+
+
+def test_loader_bundle_blocked_while_game_runs(qapp, tmp_path, places):
+    told = []
+    w = MainWindow(places, game_running=lambda: True, ask=lambda *a: True, tell=lambda t, m: told.append(m))
+    w.handle_drop([_bundle(tmp_path)])
+    w.cards[0].install()
+    assert not (places.game / "version.dll").exists()
+    assert any("Close Dirt Town" in m for m in told)
