@@ -1,0 +1,61 @@
+[center][size=6][b]DT Mod Loader[/b][/size]
+[size=4][color=#f2b705][b]Mod installer for Dirt Town[/b][/color][/size]
+
+Drop your mod zips in. DT Mod Loader checks them and puts every file where the game looks for it.[/center]
+
+[color=#f2b705][b]Please note:[/b][/color] this is an [b]installer[/b]. It is [b]not[/b] the [url=https://www.nexusmods.com/dirttown/mods/87]Dirt Town Mod Loader by keemm4[/url] and it does not replace it. DT Mod Loader runs outside the game and adds no code to it. It only moves mod files into the right folders.
+
+
+[size=5][color=#f2b705][b]What it does[/b][/color][/size]
+[list]
+[*][b]Drop, click or inbox.[/b] Drag zips or folders onto the window, click the drop area to pick zips, or put zips in the Inbox folder. It waits until a download has finished.
+[*][b]Sorts every mod for you.[/b] It reads each mod's mod.toml and sends it to the right folder (see "Two kinds of mods").
+[*][b]Fixes folder shapes.[/b] A zip nested one folder too deep, or an official mod with subfolders, is put right automatically.
+[*][b]Checks before installing.[/b] Missing files, bad ids, id clashes with your other mods, a missing required mod, mods over the game's 256 MB limit, and loader mods made for another game version. You see the result before anything is copied.
+[*][b]One list of everything installed.[/b] Turn mods off and on, uninstall them, or open their folder.
+[*][b]Shows the game's verdict.[/b] After you press RELOAD on the game's MODS page, each official mod shows [i]Loaded[/i] or [i]Refused[/i] with the reason, read from the game's own log.
+[*][b]Never deletes anything.[/b] Replaced and uninstalled mods go to Backups, where you can restore them.
+[/list]
+
+[size=5][color=#f2b705][b]Two kinds of mods[/b][/color][/size]
+[list]
+[*][b]Official mods[/b] (machines, trailers, attachments, mod format 2) go into the game's own mods folder: [font=Courier New]%APPDATA%\Dirt Town\<your id>\mods\[/font]. The host sends these to players who join, so they work in multiplayer.
+[*][b]Loader mods[/b] (maps and DLL tools made for keemm4's Dirt Town Mod Loader) go into the mods folder beside dirttown.exe. These are only installed if you already have that loader. DT Mod Loader never installs the loader itself.
+[/list]
+
+[size=5][color=#f2b705][b]Multiplayer-safe switch[/b][/color][/size]
+Loader mods run extra code inside the game. While the loader is on, joining players who don't have the same setup can fail with "your game data differs from the host's".
+
+If the loader is installed, a button at the top turns it [b]OFF[/b] in one click: version.dll and compat_ship.toml are moved aside, not deleted. Click again to turn it back [b]ON[/b]. Close Dirt Town before switching.
+
+[size=5][color=#f2b705][b]How to install[/b][/color][/size]
+[list=1]
+[*]Download the zip and unpack it anywhere, for example in Documents.
+[*]Run [b]DT Mod Loader.exe[/b]. It finds your Dirt Town folder by itself. If you have more than one Steam profile, it asks which one to use.
+[*]Drop your mods in and press [b]Install[/b].
+[*]Start Dirt Town, or press [b]RELOAD[/b] on its MODS page at the main menu.
+[/list]
+No Python or other programs are needed. Windows 10 or 11, 64-bit.
+
+[size=5][color=#f2b705][b]Good to know[/b][/color][/size]
+[list]
+[*]Windows SmartScreen may warn about an unknown app, because the program isn't code-signed. Choose [i]More info[/i], then [i]Run anyway[/i].
+[*]Only .zip files can be dropped in. Unpack .7z or .rar files first, then drop the folder.
+[*]Steam Workshop mods are handled by Steam, not by this tool.
+[*]Loader mods can't be installed, turned off or uninstalled while the game is running.
+[*]This is version 0.1.0, the first release. Please report problems in the Posts tab or on Discord.
+[/list]
+
+[size=5][color=#f2b705][b]Where things go[/b][/color][/size]
+[list]
+[*]Official mods: [font=Courier New]%APPDATA%\Dirt Town\<your id>\mods\<mod id>\[/font]
+[*]Loader mods: [font=Courier New]<Steam library>\steamapps\common\Dirt Town\mods\<name>\[/font]
+[*]Inbox, backups, turned-off mods and settings: [font=Courier New]%APPDATA%\DT Mod Loader\[/font]
+[/list]
+
+[size=5][color=#f2b705][b]Help and updates[/b][/color][/size]
+Questions, bug reports and news: [url=https://discord.gg/Y2XetJCvpV][b]join the Discord[/b][/url]
+
+[size=5][color=#f2b705][b]Credits[/b][/color][/size]
+Made by [b]Zxc9o[/b].
+Dirt Town Mod Loader (the in-game loader that loader mods need) is by keemm4.

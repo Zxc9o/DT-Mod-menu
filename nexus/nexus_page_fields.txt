@@ -1,0 +1,64 @@
+DT MOD LOADER - NEXUS PAGE FIELDS
+Copy each part into the matching box on the Nexus "Add a mod" form.
+
+MOD NAME
+DT Mod Loader
+
+VERSION
+0.1.0
+
+AUTHOR
+Zxc9o
+
+CATEGORY
+Utilities (if Dirt Town has it), otherwise Miscellaneous
+
+SUMMARY (short text under the title)
+Mod installer for Dirt Town. Drop your mod zips in: it checks them, sorts machines and loader mods into the right folders, shows what the game loaded or refused, and has a one-click multiplayer-safe switch.
+
+DESCRIPTION
+Paste everything from nexus_description_bbcode.txt (switch the editor to BBCode view first).
+
+IMAGES (upload in this order; the first one is the main picture)
+1. 01_cover_1920x1080.png
+2. 02_drop_and_check_1920x1080.png
+3. 03_installed_list_1920x1080.png
+4. 04_multiplayer_switch_1920x1080.png
+5. 05_how_it_sorts_1920x1080.png
+
+HEADER BANNER INSIDE THE DESCRIPTION (optional)
+Upload banner_header_1920x480.png with the other images. Open it on the page, copy its image address,
+and put this as the very first line of the description:
+[center][img]PASTE-THE-IMAGE-ADDRESS-HERE[/img][/center]
+
+FILE TO UPLOAD
+DT_Mod_Loader_v0.1.0.zip   (in Documents\Dirt Town mods\DT Mod Loader)
+File name:    DT Mod Loader
+File version: 0.1.0
+File category: Main file
+File description:
+Unzip anywhere and run DT Mod Loader.exe. Windows 10/11, nothing else needed.
+
+REQUIREMENTS
+None for official mods.
+Off-site/Nexus requirement (optional, mark as "only for loader mods"):
+Dirt Town Mod Loader by keemm4 - https://www.nexusmods.com/dirttown/mods/87
+
+TAGS (pick the ones Nexus offers)
+Utility, Tool, Mod manager, Installer, Quality of life
+
+DISCORD
+https://discord.gg/Y2XetJCvpV
+
+CHANGELOG
+Version 0.1.0
+- First release.
+- Installs official mods (machines, trailers, attachments) and loader mods (maps, DLL tools).
+- Checks mods before installing.
+- Installed list with on/off, uninstall, backups and the game's load results.
+- Multiplayer-safe switch for the third-party loader.
+
+STICKY POST (optional, for the Posts tab)
+Thanks for trying DT Mod Loader! It's the first release, so please tell me what breaks.
+When you report a problem, say which mod zip you dropped in and what the card or the status said.
+Discord: https://discord.gg/Y2XetJCvpV
