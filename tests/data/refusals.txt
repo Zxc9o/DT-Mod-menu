@@ -1,0 +1,7 @@
+# Real lines from real dirttown.log run logs (2026-12-15/16, game 0.2.0):
+mod: refused C:\Users\You\AppData\Roaming\Dirt Town\123456789/mods\yellow_loader: yellow_loader.toml: [bracket] bar is missing
+mod: refused C:\Users\You\AppData\Roaming\Dirt Town\123456789/mods\yellow_loader: yellow_loader.toml: [[container]] 'load' body = 'bucket' has no hopper shape: the record stands over its body's one hopper
+# Loaded line (dirttown.log 2026-12-17):
+mod: loaded 'cat_140m' 410 from C:\Users\You\AppData\Roaming\Dirt Town\123456789/mods\CAT_140M
+# README "Limits and troubleshooting" table: the reason text after the folder is the same as the Mods page line, e.g.
+# mod.toml: written for mod format 1, this game reads 2
