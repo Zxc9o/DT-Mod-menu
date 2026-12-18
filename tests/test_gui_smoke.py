@@ -200,3 +200,51 @@ def test_loader_bundle_blocked_while_game_runs(qapp, tmp_path, places):
     w.cards[0].install()
     assert not (places.game / "version.dll").exists()
     assert any("Close Dirt Town" in m for m in told)
+
+
+def test_loader_mod_install_says_restart_not_reload(qapp, tmp_path, h, places):
+    # keemm4's README: "Restart for loader ZIPs". RELOAD on the MODS page only reloads official mods.
+    (places.game / "version.dll").write_text("dll")
+    h.make_loader(tmp_path / "t" / "map", game=[])
+    w = window(places)
+    w.handle_drop([tmp_path / "t"])
+    w.cards[0].install()
+    msg = w.statusBar().currentMessage()
+    assert "Restart Dirt Town" in msg and "RELOAD" not in msg
+
+
+def test_official_mod_install_still_says_reload(qapp, tmp_path, h, places):
+    h.make_official(tmp_path / "t" / "m")
+    w = window(places)
+    w.handle_drop([tmp_path / "t"])
+    w.cards[0].install()
+    assert "RELOAD" in w.statusBar().currentMessage()
+
+
+def _gutted_loader_zip(tmp_path):
+    # A friend's re-zipped loader download: README and licenses, but version.dll gone (antivirus).
+    import zipfile
+    z = tmp_path / "Dirt Town Mod Loader 4.0.1 (2).zip"
+    with zipfile.ZipFile(z, "w") as f:
+        f.writestr("DTML/Dirt Town Mod Loader - README.txt", "Dirt Town Mod Loader 4.0.1 | Windows x64")
+        f.writestr("DTML/licenses/Dear ImGui.txt", "MIT")
+    return z
+
+
+def test_loader_download_without_dll_says_so(qapp, tmp_path, places):
+    w = window(places)
+    w.handle_drop([_gutted_loader_zip(tmp_path)])
+    text = w.cards[0].issue_text()
+    assert "version.dll is missing" in text and "antivirus" in text.lower()
+    assert "__root__" not in text
+
+
+def test_no_mod_listing_hides_internal_folder(qapp, tmp_path, places):
+    import zipfile
+    z = tmp_path / "junk.zip"
+    with zipfile.ZipFile(z, "w") as f:
+        f.writestr("notes.txt", "hi")
+    w = window(places)
+    w.handle_drop([z])
+    text = w.cards[0].issue_text()
+    assert "notes.txt" in text and "__root__" not in text

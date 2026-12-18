@@ -137,3 +137,22 @@ def test_official_example_ids_not_game_words():
     for i in ["articulated_hauler", "crawler_dozer", "crawler_excavator", "crawler_excavator_bucket",
               "flatbed_truck", "tipping_trailer", "wheel_loader", "wheel_loader_bucket"]:
         assert i not in GAME_WORDS
+
+
+def test_other_loader_warns_by_name(tmp_path, h):
+    # A friend had the CAT compat loader's version.dll; keemm4-style maps were installed but never loaded.
+    f = loader(tmp_path, h, loader="4.0.1")
+    issues = check_loader(f, "25c710534b58", True, "0.2.6", set(), loader_product="CAT Compat Loader")
+    assert levels(issues) == ["warn"]
+    assert "CAT Compat Loader" in issues[0].text and "Dirt Town Mod Loader" in issues[0].text
+
+
+def test_keemm4_loader_by_name_is_clean(tmp_path, h):
+    f = loader(tmp_path, h, loader="4.0.1")
+    assert check_loader(f, "25c710534b58", True, "4.0.1", set(), loader_product="Dirt Town Mod Loader") == []
+
+
+def test_unnamed_loader_warns(tmp_path, h):
+    f = loader(tmp_path, h, loader="4.0.1")
+    issues = check_loader(f, "25c710534b58", True, None, set(), loader_product="")
+    assert levels(issues) == ["warn"] and "unknown loader" in issues[0].text
