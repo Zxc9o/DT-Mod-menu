@@ -21,15 +21,21 @@ from ..install import InstallError, compare_version, install_loader, install_off
 from ..library import Installed, list_backups, list_installed, restore, set_enabled, uninstall
 from ..logread import read_status
 from ..manifest import LoaderManifest, OfficialManifest
-from ..mpswitch import (SwitchError, bundle_version, install_loader_files, is_game_running, loader_state,
-                       loader_version, set_loader)
+from ..mpswitch import (SwitchError, bundle_version, install_loader_files, is_game_running, loader_product,
+                       loader_state, loader_version, set_loader)
 from ..paths import Places, game_build
-from ..scan import Found, UnsafeArchive, find_mods, unpack
+from ..scan import ROOT_DIR, Found, UnsafeArchive, find_mods, unpack
 from .review_card import ReviewCard
 from .style import DARK
 
 ICON_PATH = Path(__file__).resolve().parent.parent / "assets" / "dt_mod_loader.ico"
 RELOAD_HINT = "Press RELOAD on the game's MODS page (at the main menu) to load it."
+LOADER_DLL_MISSING = ("This is keemm4's Dirt Town Mod Loader download, but version.dll is missing, so there is "
+                      "nothing to install. Antivirus often removes it when the zip is unzipped. Download the loader "
+                      "again and drop the zip in without unzipping it. If version.dll is still missing, check "
+                      "Windows Security's Protection history.")
+# keemm4's loader reads loader mods and maps only at startup ("Restart for loader ZIPs").
+RESTART_HINT = "Restart Dirt Town to load it. Loader mods and maps only load when the game starts."
 LOADER_NOTE = ("Goes next to dirttown.exe and runs code inside the game. Any mods inside the zip are shown as "
                "their own cards.")
 
@@ -285,11 +291,16 @@ class MainWindow(QMainWindow):
                 root = None
             else:
                 if not found and root is not None:
-                    names = sorted(p.name for p in root.rglob("*"))[:12]
-                    listing = ", ".join(names) if names else "nothing"
-                    new_cards.append(self._card(src.name, "Nothing to install",
-                                                [Issue("error", f"No mod found (no mod.toml). The zip holds: {listing}")],
-                                                False, None))
+                    files = [p for p in root.rglob("*") if p.name != ROOT_DIR]
+                    if any(p.name.lower() == "dirt town mod loader - readme.txt" for p in files):
+                        new_cards.append(self._card(src.name, "Loader download, but version.dll is missing",
+                                                    [Issue("error", LOADER_DLL_MISSING)], False, None))
+                    else:
+                        names = sorted(p.name for p in files)[:12]
+                        listing = ", ".join(names) if names else "nothing"
+                        new_cards.append(self._card(src.name, "Nothing to install",
+                                                    [Issue("error", f"No mod found (no mod.toml). The zip holds: {listing}")],
+                                                    False, None))
             for f in found:
                 try:
                     c = self._card_for(f, src)
@@ -366,7 +377,8 @@ class MainWindow(QMainWindow):
         assert isinstance(m, LoaderManifest)
         state = loader_state(self.places)
         build = game_build(self._log_path())
-        issues = check_loader(f, build, state != "absent", loader_version(self.places), names)
+        issues = check_loader(f, build, state != "absent", loader_version(self.places), names,
+                              loader_product(self.places))
         notes = []
         key = loader_folder(f)
         if key in versions:
@@ -432,7 +444,8 @@ class MainWindow(QMainWindow):
                     move_to_backup(src, self.places.app, "inbox")
                 except OSError:
                     pass
-        self.statusBar().showMessage(f"Installed {f.manifest.name}. {RELOAD_HINT}", 15000)
+        hint = RELOAD_HINT if isinstance(f.manifest, OfficialManifest) else RESTART_HINT
+        self.statusBar().showMessage(f"Installed {f.manifest.name}. {hint}", 15000)
         self.refresh()
 
     def _found_of(self, card: ReviewCard) -> Found:
