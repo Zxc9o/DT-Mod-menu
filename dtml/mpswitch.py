@@ -112,6 +112,46 @@ def install_loader_files(bundle: Path, p: Places, game_running: Callable[[], boo
     return copied
 
 
+_DLL_KEYS = ("FileVersion", "ProductVersion", "ProductName", "FileDescription", "CompanyName")
+
+
+def dll_strings(path: Path) -> dict[str, str]:
+    """Version-resource text (ProductName, FileVersion, ...) read straight from a DLL's bytes.
+
+    Works on any OS. Each key is stored as zero-terminated UTF-16 text, followed by its value."""
+    try:
+        data = Path(path).read_bytes()
+    except OSError:
+        return {}
+    out: dict[str, str] = {}
+    for key in _DLL_KEYS:
+        k = (key + "\0").encode("utf-16-le")
+        i = data.find(k)
+        if i < 0:
+            continue
+        j = i + len(k)
+        while data[j:j + 2] == b"\0\0":
+            j += 2
+        end = j
+        while end + 1 < len(data) and data[end:end + 2] != b"\0\0":
+            end += 2
+        try:
+            val = data[j:end].decode("utf-16-le").strip()
+        except UnicodeDecodeError:
+            continue
+        if val and val.isprintable():
+            out[key] = val
+    return out
+
+
+def loader_product(p: Places) -> str | None:
+    """The ProductName of the loader's version.dll (switched on or off): "" if it has none, None if no loader."""
+    for d in (p.game, _off_dir(p)):
+        if d is not None and (d / "version.dll").is_file():
+            return dll_strings(d / "version.dll").get("ProductName", "")
+    return None
+
+
 def bundle_version(bundle: Path) -> str | None:
     """The FileVersion of the version.dll in a downloaded bundle, or None if it can't be read."""
     return _file_version(Path(bundle) / "version.dll")

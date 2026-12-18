@@ -122,8 +122,11 @@ def check_official(f: Found, installed_ids: dict[str, str], installed_item_ids: 
     return out
 
 
+KEEMM4_LOADER = "Dirt Town Mod Loader"
+
+
 def check_loader(f: Found, game_build: str | None, loader_present: bool, loader_version: str | None,
-                 installed_names: set[str]) -> list[Issue]:
+                 installed_names: set[str], loader_product: str | None = None) -> list[Issue]:
     m = f.manifest
     assert isinstance(m, LoaderManifest)
     if not loader_present:
@@ -131,7 +134,13 @@ def check_loader(f: Found, game_build: str | None, loader_present: bool, loader_
     out: list[Issue] = []
     if m.game and game_build and game_build not in m.game:
         out.append(Issue("warn", f"This mod was made for another game version (yours is {game_build}). It may crash or not load."))
-    if m.loader and loader_version and version_tuple(m.loader) > version_tuple(loader_version):
+    other = loader_product is not None and loader_product.strip().lower() != KEEMM4_LOADER.lower()
+    if other:
+        need = f" {m.loader}" if m.loader else ""
+        who = loader_product.strip() or "an unknown loader"
+        out.append(Issue("warn", f"Your loader is {who}, not keemm4's {KEEMM4_LOADER}. This mod needs "
+                                 f"{KEEMM4_LOADER}{need}; with another loader it installs but won't load in game."))
+    elif m.loader and loader_version and version_tuple(m.loader) > version_tuple(loader_version):
         out.append(Issue("warn", f"This mod needs loader {m.loader} or newer; yours is {loader_version}."))
     names = {p.name.lower() for p in f.root.rglob("*") if p.is_file()}
     for n in m.needs:
