@@ -23,7 +23,7 @@ If you have the third-party loader, a button at the top turns it **OFF** in one 
 ## Install
 1. Unzip `DT_Mod_Loader_v0.1.1.zip` anywhere, for example in Documents.
 2. Run **DT Mod Loader.exe**. On first start it finds your Dirt Town folder. If you have more than one Steam profile, it asks which one to use.
-3. Drop mods in. Then press **RELOAD** on the game's MODS page, at the main menu.
+3. Drop mods in. For vehicles and other official mods, press **RELOAD** on the game's MODS page, at the main menu. For loader mods and maps, restart Dirt Town: they only load when the game starts.
 
 Windows only. If Windows SmartScreen warns about an unknown app, choose *More info → Run anyway* (the app isn't code-signed).
 

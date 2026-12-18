@@ -1,4 +1,4 @@
-# PyInstaller spec for DT Mod Loader (one-folder build: fewer antivirus false positives than one-file).
+# PyInstaller spec for DT Mod Loader. One-folder build and noarchive=True: no zip inside the zip (Nexus quarantines those).
 # Build with build.bat on Windows.
 block_cipher = None
 
@@ -11,7 +11,7 @@ EXCLUDES = [
 
 a = Analysis(["run_dt_mod_loader.py"], pathex=["."], binaries=[],
              datas=[("dtml/assets/dt_mod_loader.ico", "dtml/assets")], hiddenimports=[],
-             hookspath=[], runtime_hooks=[], excludes=EXCLUDES, cipher=block_cipher, noarchive=False)
+             hookspath=[], runtime_hooks=[], excludes=EXCLUDES, cipher=block_cipher, noarchive=True)
 pyz = PYZ(a.pure, a.zipped_data, cipher=block_cipher)
 exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name="DT Mod Loader", debug=False, strip=False,
           upx=False, console=False, version="version_info.txt",

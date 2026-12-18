@@ -36,7 +36,13 @@ To run from source without building: `python run_dt_mod_loader.py`.
 
 ## About antivirus warnings
 
-The .exe is made with [PyInstaller](https://pyinstaller.org/), which packs Python and the app's code into one program. Some antivirus engines flag unsigned PyInstaller programs even when they are harmless. PyInstaller also always adds a `base_library.zip` (Python's standard library) inside the app folder. If you'd rather not trust the prebuilt .exe, build it yourself from this source using the steps above.
+The .exe is made with [PyInstaller](https://pyinstaller.org/), which packs Python and the app's code into one program. Some antivirus engines flag PyInstaller programs, because malware is built with the same tool. To avoid that:
+
+- The launcher part of the .exe (`bootloader/runw.exe`) is compiled from PyInstaller's own source instead of using its stock launcher. See `bootloader/README.md` and `tools/build_bootloader.sh`.
+- The build has no zip inside the zip (`noarchive=True` in `dtml.spec`). `tools/check_dist.py` stops the build if one appears.
+- No UPX packing, and the .exe carries version information.
+
+If you'd rather not trust the prebuilt .exe, build it yourself from this source using the steps above.
 
 ## Project layout
 
