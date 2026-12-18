@@ -33,7 +33,7 @@ If the loader is installed, a button at the top turns it [b]OFF[/b] in one click
 [*]Download the zip and unpack it anywhere, for example in Documents.
 [*]Run [b]DT Mod Loader.exe[/b]. It finds your Dirt Town folder by itself. If you have more than one Steam profile, it asks which one to use.
 [*]Drop your mods in and press [b]Install[/b].
-[*]Start Dirt Town, or press [b]RELOAD[/b] on its MODS page at the main menu.
+[*]Start Dirt Town. If it's already running, press [b]RELOAD[/b] on its MODS page for vehicles; for loader mods and maps, restart the game.
 [/list]
 No Python or other programs are needed. Windows 10 or 11, 64-bit.
 
